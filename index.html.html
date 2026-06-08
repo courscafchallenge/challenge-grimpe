@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenge Grimpe 🧗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;
+  --amber:#EF9F27;--amber-light:#FAEEDA;
+  --red:#E24B4A;--red-light:#FCEBEB;
+  --gray:#5F5E5A;--gray-light:#F1EFE8;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e5e5e5;--surface:#fafafa;--white:#fff;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'Inter',sans-serif;background:#f4f4f2;color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.app-header{background:var(--green-dark);color:#fff;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.app-header h1{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.app-header .subtitle{font-size:12px;opacity:.7;margin-top:1px}
+
+/* ── NAV TABS ── */
+.nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;position:sticky;top:60px;z-index:99;overflow-x:auto}
+.nav button{flex:1;min-width:80px;padding:14px 8px;border:none;background:transparent;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;white-space:nowrap}
+.nav button.active{color:var(--green);border-bottom-color:var(--green)}
+.nav button:hover:not(.active){color:var(--text);background:var(--surface)}
+
+/* ── LAYOUT ── */
+.page{display:none;padding:1.5rem;max-width:780px;margin:0 auto}
+.page.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem}
+.card+.card{margin-top:1rem}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+.card-title .icon{width:28px;height:28px;border-radius:7px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:15px}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:var(--white);transition:.15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green)}
+.field .hint{font-size:11px;color:var(--text3)}
+.toggle-row{display:flex;align-items:center;gap:10px;padding:9px 0}
+.toggle-wrap{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle-wrap input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:#ccc;border-radius:12px;cursor:pointer;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle-wrap input:checked+.toggle-slider{background:var(--green)}
+.toggle-wrap input:checked+.toggle-slider::before{transform:translateX(20px)}
+.toggle-label{font-size:14px;font-weight:500;color:var(--text);cursor:pointer}
+
+/* ── SCORE PREVIEW ── */
+.preview-box{background:var(--green-light);border:1px solid #9FE1CB;border-radius:var(--radius);padding:1rem;margin-top:1rem;display:none}
+.preview-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.prev-chip{background:#fff;border:1px solid #9FE1CB;border-radius:8px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.prev-chip .pl{font-size:9px;font-weight:600;color:#0F6E56;text-transform:uppercase;letter-spacing:.05em}
+.prev-chip .pv{font-size:18px;font-weight:700;color:#085041}
+.prev-chip.big .pv{font-size:24px;color:var(--green-dark)}
+.prev-chip.neg .pv{color:var(--red)}
+.formula-txt{font-size:12px;color:#085041;font-family:monospace;border-top:1px solid #9FE1CB;padding-top:8px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-primary:active{transform:scale(.98)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px;border:1px solid var(--border);background:var(--white);color:var(--text2);cursor:pointer;font-family:inherit;font-weight:500}
+.btn-sm:hover{background:var(--surface);color:var(--text)}
+.btn-danger{border:1px solid #fcc;background:#fff;color:var(--red)}
+.btn-danger:hover{background:var(--red-light)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-top:.5rem}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface);color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafdf9}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.b5a{background:#EAF3DE;color:#3B6D11}
+.b5b{background:#E6F1FB;color:#185FA5}
+.b5c{background:#FAEEDA;color:#854F0B}
+.b6a{background:#FAECE7;color:#993C1D}
+.b6b{background:#EEEDFE;color:#534AB7}
+.b6c{background:#FBEAF0;color:#993556}
+.b7a{background:#D3D1C7;color:#444441}
+.b7b{background:#2C2C2A;color:#F1EFE8}
+
+/* ── CLASSEMENT ── */
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.podium-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;text-align:center;position:relative;overflow:hidden}
+.podium-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.podium-card.p1::before{background:var(--amber)}
+.podium-card.p2::before{background:#B4B2A9}
+.podium-card.p3::before{background:#D85A30}
+.podium-card.p1{border-top-color:var(--amber)}
+.medal{font-size:24px;display:block;margin-bottom:4px}
+.podium-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.podium-score{font-size:22px;font-weight:700;color:var(--green)}
+.podium-sub{font-size:11px;color:var(--text3)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--white);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}
+.lb-rank{width:28px;height:28px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+.lb-rank.top{background:var(--amber-light);color:#854F0B}
+.lb-name{font-size:14px;font-weight:600;color:var(--text);flex:1}
+.lb-meta{font-size:12px;color:var(--text3)}
+.lb-score{font-size:17px;font-weight:700;color:var(--green);text-align:right}
+.bar-bg{height:5px;background:#eee;border-radius:3px;margin-top:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);border-radius:3px;transition:width .5s ease}
+.lb-detail{font-size:11px;color:var(--text3)}
+
+/* ── RÈGLES ── */
+.rule-section{margin-bottom:1.25rem}
+.rule-section h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:.5rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+.coeff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:.5rem 0}
+.coeff-cell{text-align:center;padding:8px 4px;border-radius:9px;border:1px solid transparent}
+.coeff-cell .cota{font-size:14px;font-weight:700;display:block}
+.coeff-cell .cv{font-size:11px;font-weight:600;display:block;margin-top:1px}
+.formula-card{background:var(--green-light);border:1px solid #9FE1CB;border-radius:var(--radius);padding:1rem;font-family:monospace;font-size:13px;color:#085041;line-height:1.8}
+.rule-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0}
+.rule-row:last-child{border-bottom:none}
+.rule-label{font-size:13px;color:var(--text2)}
+.rule-val{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty .icon{font-size:40px;display:block;margin-bottom:.75rem;opacity:.4}
+.empty p{font-size:14px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;z-index:999;transition:.3s;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.filter-bar input{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);width:200px}
+.filter-bar input:focus{outline:none;border-color:var(--green)}
+.count-label{font-size:13px;color:var(--text3)}
+
+/* ── STATS MINI ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1rem}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem 1rem}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.stat-val{font-size:22px;font-weight:700;color:var(--text)}
+.stat-val.green{color:var(--green)}
+
+@media(max-width:500px){
+  .podium{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .coeff-grid{grid-template-columns:repeat(4,1fr)}
+  .page{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <h1>🧗 Challenge Grimpe</h1>
+    <div class="subtitle">Suivi de volume & classement</div>
+  </div>
+  <div id="header-count" style="font-size:12px;opacity:.8"></div>
+</header>
+
+<nav class="nav">
+  <button class="active" onclick="showPage('saisie',this)">➕ Saisir</button>
+  <button onclick="showPage('voies',this)">📋 Mes voies</button>
+  <button onclick="showPage('classement',this)">🏆 Classement</button>
+  <button onclick="showPage('regles',this)">📖 Règles</button>
+</nav>
+
+<!-- ══ PAGE SAISIE ══ -->
+<div id="page-saisie" class="page active">
+  <div class="card">
+    <div class="card-title"><span class="icon">🧗</span> Nouvelle voie</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f-nom">Prénom / Pseudo</label>
+        <input type="text" id="f-nom" placeholder="Ex : Alex" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input type="date" id="f-date" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label for="f-cota">Cotation</label>
+        <select id="f-cota" onchange="updatePreview()">
+          <option value="">— choisir —</option>
+          <option value="5A">5A</option>
+          <option value="5B">5B</option>
+          <option value="5C">5C</option>
+          <option value="6A">6A</option>
+          <option value="6B">6B</option>
+          <option value="6C">6C</option>
+          <option value="7A">7A</option>
+          <option value="7B">7B</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-deg">Nombre de dégaines</label>
+        <input type="number" id="f-deg" min="0" max="30" placeholder="Ex : 8" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label for="f-arrets">Nombre d'arrêts</label>
+        <input type="number" id="f-arrets" min="0" max="20" value="0" oninput="updatePreview()">
+        <span class="hint">Chaque arrêt après dégaine = −2 pts</span>
+      </div>
+      <div class="field" style="justify-content:flex-end">
+        <div class="toggle-row">
+          <label class="toggle-wrap">
+            <input type="checkbox" id="f-relais" onchange="updatePreview()">
+            <span class="toggle-slider"></span>
+          </label>
+          <label class="toggle-label" for="f-relais">⚓ Relais atteint (+10 pts)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-box" id="preview-box">
+      <div class="preview-row">
+        <div class="prev-chip"><span class="pl">Pts dégaines</span><span class="pv" id="pv-deg">0</span></div>
+        <div style="font-size:18px;color:#0F6E56;font-weight:700">+</div>
+        <div class="prev-chip"><span class="pl">Relais</span><span class="pv" id="pv-rel">0</span></div>
+        <div style="font-size:18px;color:#0F6E56;font-weight:700">−</div>
+        <div class="prev-chip neg"><span class="pl">Arrêts</span><span class="pv" id="pv-malus">0</span></div>
+        <div style="font-size:18px;color:#0F6E56;font-weight:700">×</div>
+        <div class="prev-chip"><span class="pl">Coefficient</span><span class="pv" id="pv-coef">1</span></div>
+        <div style="font-size:20px;color:#0F6E56;font-weight:700">=</div>
+        <div class="prev-chip big"><span class="pl">Score voie</span><span class="pv" id="pv-total">0</span></div>
+      </div>
+      <div class="formula-txt" id="pv-formula"></div>
+    </div>
+
+    <div style="margin-top:1.25rem">
+      <button class="btn btn-primary" onclick="addEntry()">✔ Ajouter cette voie</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE MES VOIES ══ -->
+<div id="page-voies" class="page">
+  <div class="filter-bar">
+    <input type="text" id="filter-input" placeholder="🔍 Filtrer par grimpeur…" oninput="renderVoies()">
+    <span class="count-label" id="voies-count"></span>
+    <button class="btn-sm btn-danger" onclick="clearAll()" style="margin-left:auto">🗑 Tout effacer</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Grimpeur</th>
+            <th>Date</th>
+            <th>Cotation</th>
+            <th>Dégaines</th>
+            <th>Relais</th>
+            <th>Arrêts</th>
+            <th>Coeff</th>
+            <th>Score</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="voies-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE CLASSEMENT ══ -->
+<div id="page-classement" class="page">
+  <div class="stats-row" id="stats-row"></div>
+  <div class="podium" id="podium"></div>
+  <div id="leaderboard"></div>
+</div>
+
+<!-- ══ PAGE RÈGLES ══ -->
+<div id="page-regles" class="page">
+  <div class="card">
+    <div class="card-title"><span class="icon">⚡</span> Points par dégaines</div>
+    <div class="rule-row"><span class="rule-label">Dégaines 1, 2, 3</span><span class="rule-val">3 pts chacune</span></div>
+    <div class="rule-row"><span class="rule-label">Dégaines 4 et suivantes</span><span class="rule-val">4 pts chacune</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">⚓</span> Bonus &amp; Malus</div>
+    <div class="rule-row"><span class="rule-label">Accès au relais</span><span class="rule-val" style="color:var(--green)">+10 pts</span></div>
+    <div class="rule-row"><span class="rule-label">Arrêt après dégaine</span><span class="rule-val" style="color:var(--red)">−2 pts / arrêt</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">✖</span> Coefficients de difficulté</div>
+    <div class="coeff-grid">
+      <div class="coeff-cell b5a"><span class="cota">5A</span><span class="cv">×0,5</span></div>
+      <div class="coeff-cell b5b"><span class="cota">5B</span><span class="cv">×0,8</span></div>
+      <div class="coeff-cell b5c"><span class="cota">5C</span><span class="cv">×1,0</span></div>
+      <div class="coeff-cell b6a"><span class="cota">6A</span><span class="cv">×1,5</span></div>
+      <div class="coeff-cell b6b"><span class="cota">6B</span><span class="cv">×1,8</span></div>
+      <div class="coeff-cell b6c"><span class="cota">6C</span><span class="cv">×2,0</span></div>
+      <div class="coeff-cell b7a"><span class="cota">7A</span><span class="cv">×2,5</span></div>
+      <div class="coeff-cell b7b"><span class="cota">7B</span><span class="cv">×2,8</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">🧮</span> Formule de calcul</div>
+    <div class="formula-card">
+      Score voie =<br>
+      &nbsp;&nbsp;(pts dégaines + bonus relais − arrêts × 2)<br>
+      &nbsp;&nbsp;× coefficient cotation
+    </div>
+    <div style="margin-top:.75rem;font-size:13px;color:var(--text2);line-height:1.7">
+      <strong>Exemple</strong> — 7A, 10 dégaines, relais atteint, 2 arrêts :<br>
+      (9 + 28 + 10 − 4) × 2,5 = 43 × 2,5 = <strong style="color:var(--green)">107,5 pts</strong>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COEFF = {'5A':0.5,'5B':0.8,'5C':1,'6A':1.5,'6B':1.8,'6C':2,'7A':2.5,'7B':2.8};
+const COTA_CLS = {'5A':'b5a','5B':'b5b','5C':'b5c','6A':'b6a','6B':'b6b','6C':'b6c','7A':'b7a','7B':'b7b'};
+const MEDALS = ['🥇','🥈','🥉'];
+const STORAGE_KEY = 'challenge_grimpe_v1';
+
+let entries = [];
+let nextId = 1;
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({entries, nextId}));
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (d) { entries = d.entries || []; nextId = d.nextId || 1; }
+  } catch(e) {}
+}
+
+function calc(deg, relais, arrets, cota) {
+  deg = parseInt(deg)||0; arrets = parseInt(arrets)||0;
+  const ptsD = Math.min(deg,3)*3 + Math.max(0,deg-3)*4;
+  const ptsR = relais ? 10 : 0;
+  const malus = arrets * 2;
+  const coeff = COEFF[cota] ?? 1;
+  const total = Math.round((ptsD + ptsR - malus) * coeff * 100) / 100;
+  return {ptsD, ptsR, malus, coeff, total};
+}
+
+function updatePreview() {
+  const deg = document.getElementById('f-deg').value;
+  const cota = document.getElementById('f-cota').value;
+  const relais = document.getElementById('f-relais').checked;
+  const arrets = document.getElementById('f-arrets').value;
+  const box = document.getElementById('preview-box');
+  if (!cota || !deg) { box.style.display='none'; return; }
+  box.style.display='block';
+  const r = calc(deg, relais, arrets, cota);
+  document.getElementById('pv-deg').textContent = r.ptsD;
+  document.getElementById('pv-rel').textContent = r.ptsR;
+  document.getElementById('pv-malus').textContent = r.malus;
+  document.getElementById('pv-coef').textContent = r.coeff;
+  document.getElementById('pv-total').textContent = r.total;
+  let parts = ''+r.ptsD;
+  if (r.ptsR) parts += ' + '+r.ptsR;
+  if (r.malus) parts += ' − '+r.malus;
+  document.getElementById('pv-formula').textContent = '('+parts+') × '+r.coeff+' = '+r.total+' pts';
+}
+
+function addEntry() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const date = document.getElementById('f-date').value;
+  const cota = document.getElementById('f-cota').value;
+  const deg = document.getElementById('f-deg').value;
+  const relais = document.getElementById('f-relais').checked;
+  const arrets = parseInt(document.getElementById('f-arrets').value)||0;
+  if (!nom || !cota || !deg) { toast('⚠️ Remplis le prénom, la cotation et les dégaines'); return; }
+  const r = calc(deg, relais, arrets, cota);
+  entries.push({id:nextId++, nom, date, cota, deg:parseInt(deg), relais, arrets, ...r});
+  save();
+  document.getElementById('f-nom').value = '';
+  document.getElementById('f-deg').value = '';
+  document.getElementById('f-cota').value = '';
+  document.getElementById('f-relais').checked = false;
+  document.getElementById('f-arrets').value = '0';
+  document.getElementById('preview-box').style.display = 'none';
+  updateHeaderCount();
+  toast('✅ Voie ajoutée — score : '+r.total+' pts');
+}
+
+function deleteEntry(id) {
+  if (!confirm('Supprimer cette voie ?')) return;
+  entries = entries.filter(e => e.id !== id);
+  save(); renderVoies(); renderClassement(); updateHeaderCount();
+}
+
+function clearAll() {
+  if (!confirm('Effacer TOUTES les voies ? Cette action est irréversible.')) return;
+  entries = []; nextId = 1; save();
+  renderVoies(); renderClassement(); updateHeaderCount();
+  toast('🗑 Données effacées');
+}
+
+function renderVoies() {
+  const filter = (document.getElementById('filter-input')?.value||'').toLowerCase();
+  const filtered = entries.filter(e => e.nom.toLowerCase().includes(filter));
+  document.getElementById('voies-count').textContent = filtered.length+' voie(s)';
+  const tbody = document.getElementById('voies-body');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><span class="icon">🏔</span><p>Aucune voie enregistrée</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(e => `<tr>
+    <td style="font-weight:600">${e.nom}</td>
+    <td style="color:var(--text3);font-size:12px">${e.date?e.date.split('-').reverse().join('/'):'—'}</td>
+    <td><span class="badge ${COTA_CLS[e.cota]}">${e.cota}</span></td>
+    <td>${e.deg}</td>
+    <td style="font-size:16px">${e.relais?'✅':'—'}</td>
+    <td style="color:${e.arrets>0?'var(--red)':'var(--text3)'};font-weight:${e.arrets>0?600:400}">${e.arrets>0?e.arrets+' (−'+e.malus+')':'0'}</td>
+    <td style="color:var(--text3)">×${e.coeff}</td>
+    <td style="font-weight:700;color:var(--green)">${e.total}</td>
+    <td><button class="btn-sm btn-danger" onclick="deleteEntry(${e.id})">✕</button></td>
+  </tr>`).join('');
+}
+
+function renderClassement() {
+  const grouped = {};
+  entries.forEach(e => {
+    if (!grouped[e.nom]) grouped[e.nom] = {total:0, voies:0, best:0};
+    grouped[e.nom].total = Math.round((grouped[e.nom].total + e.total)*100)/100;
+    grouped[e.nom].voies++;
+    if (e.total > grouped[e.nom].best) grouped[e.nom].best = e.total;
+  });
+  const sorted = Object.entries(grouped).sort((a,b)=>b[1].total-a[1].total);
+  const maxScore = sorted[0]?.[1].total || 1;
+
+  // Stats
+  const statsEl = document.getElementById('stats-row');
+  const totalVoies = entries.length;
+  const totalGrimpeurs = sorted.length;
+  const bestScore = sorted[0]?.[1].total || 0;
+  statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Grimpeurs</div><div class="stat-val">${totalGrimpeurs}</div></div>
+    <div class="stat-card"><div class="stat-label">Voies total</div><div class="stat-val">${totalVoies}</div></div>
+    <div class="stat-card"><div class="stat-label">Meilleur score</div><div class="stat-val green">${bestScore}</div></div>
+  `;
+
+  // Podium
+  const podiumEl = document.getElementById('podium');
+  if (!sorted.length) { podiumEl.innerHTML=''; document.getElementById('leaderboard').innerHTML='<div class="empty"><span class="icon">🏆</span><p>Aucune voie — le classement apparaîtra ici</p></div>'; return; }
+  const top3 = sorted.slice(0,3);
+  podiumEl.innerHTML = top3.map(([nom,d],i)=>`
+    <div class="podium-card p${i+1}">
+      <span class="medal">${MEDALS[i]}</span>
+      <div class="podium-name">${nom}</div>
+      <div class="podium-score">${d.total.toFixed(2)}</div>
+      <div class="podium-sub">${d.voies} voie(s)</div>
+    </div>`).join('');
+
+  // Leaderboard
+  document.getElementById('leaderboard').innerHTML = sorted.map(([nom,d],i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i<3?'top':''}">${i+1}</div>
+      <div style="flex:1">
+        <div class="lb-name">${nom}</div>
+        <div class="lb-detail">${d.voies} voie(s) · meilleure : ${d.best} pts</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(d.total/maxScore*100)}%"></div></div>
+      </div>
+      <div>
+        <div class="lb-score">${d.total.toFixed(2)}</div>
+        <div class="lb-detail" style="text-align:right">pts</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateHeaderCount() {
+  const g = new Set(entries.map(e=>e.nom)).size;
+  document.getElementById('header-count').textContent = entries.length ? `${entries.length} voies · ${g} grimpeur${g>1?'s':''}` : '';
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='voies') renderVoies();
+  if (name==='classement') renderClassement();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// Init
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+load();
+updateHeaderCount();
+</script>
+</body>
+</html>
